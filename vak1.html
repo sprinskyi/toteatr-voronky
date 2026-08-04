@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТОТЕАТР · Воронка: квіз → бот → пробне заняття</title>
+<style>
+:root{
+  --bg:#100f0e;--surf:#1a1817;--surf2:#232120;--surf3:#2b2826;--line:#332f2c;
+  --tx:#f2ede6;--mut:#a49c92;--dim:#6f6863;
+  --acc:#d97757;--gold:#c9a227;--ok:#6ba368;--warn:#d9a441;--bad:#c25b4e;--blue:#5b8ab0;--pur:#9b7bb8;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 100px}
+a{color:var(--acc);text-decoration:none;border-bottom:1px solid rgba(217,119,87,.3)}
+a:hover{border-bottom-color:var(--acc)}
+
+header{padding:52px 0 30px;border-bottom:1px solid var(--line)}
+.kick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:14px}
+h1{font-size:clamp(29px,4.2vw,46px);line-height:1.09;font-weight:700;letter-spacing:-.02em;margin-bottom:16px}
+.sub{color:var(--mut);font-size:17px;max-width:820px}
+.meta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--surf2);border:1px solid var(--line);border-radius:100px;padding:5px 13px;font-size:12.5px;color:var(--mut)}
+.pill b{color:var(--tx);font-weight:600}
+
+nav{position:sticky;top:0;z-index:60;background:rgba(16,15,14,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -20px 40px;padding:0 20px}
+.navin{max-width:1140px;margin:0 auto;display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+.navin::-webkit-scrollbar{display:none}
+nav a{padding:13px 10px;font-size:13px;color:var(--mut);white-space:nowrap;border:0;border-bottom:2px solid transparent;font-weight:500}
+nav a:hover{color:var(--tx)} nav a.on{color:var(--acc);border-bottom-color:var(--acc)}
+
+section{margin-bottom:70px;scroll-margin-top:60px}
+h2{font-size:clamp(23px,2.9vw,31px);font-weight:700;letter-spacing:-.015em;margin-bottom:8px}
+h2 .n{color:var(--dim);font-size:.62em;font-weight:600;margin-right:12px;vertical-align:middle}
+.lead{color:var(--mut);font-size:16.5px;max-width:860px;margin-bottom:26px}
+h3{font-size:19px;font-weight:650;margin:34px 0 12px}
+h4{font-size:15px;font-weight:650;margin:22px 0 8px}
+p{margin-bottom:12px;color:#ded7ce}
+ul,ol{margin:0 0 14px 20px;color:#ded7ce}
+li{margin-bottom:7px}
+strong{color:var(--tx);font-weight:650}
+code{background:var(--surf2);padding:2px 6px;border-radius:5px;font-size:13px;color:var(--gold);font-family:ui-monospace,Menlo,monospace}
+
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+
+.box{border-left:3px solid var(--acc);background:linear-gradient(90deg,rgba(217,119,87,.09),transparent 70%);padding:16px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.box.ok{border-color:var(--ok);background:linear-gradient(90deg,rgba(107,163,104,.09),transparent 70%)}
+.box.warn{border-color:var(--warn);background:linear-gradient(90deg,rgba(217,164,65,.09),transparent 70%)}
+.box.bad{border-color:var(--bad);background:linear-gradient(90deg,rgba(194,91,78,.1),transparent 70%)}
+.box .t{font-weight:650;margin-bottom:5px;font-size:14.5px}
+.box p:last-child{margin-bottom:0}
+.box p{font-size:14.5px}
+
+/* message block */
+.msg{background:var(--surf);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.msgh{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--surf2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.msgh .when{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);background:rgba(217,119,87,.12);padding:3px 9px;border-radius:5px;white-space:nowrap}
+.msgh .who{font-size:12.5px;color:var(--mut);flex:1}
+.msgh .who b{color:var(--tx);font-weight:600}
+.cp{background:var(--surf3);border:1px solid var(--line);color:var(--mut);font-size:11.5px;padding:4px 11px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s}
+.cp:hover{color:var(--tx);border-color:var(--dim)}
+.cp.done{background:rgba(107,163,104,.2);color:#8fc98b;border-color:rgba(107,163,104,.4)}
+.msgb{padding:16px;white-space:pre-wrap;font-size:14.5px;line-height:1.68;color:#e6e0d8}
+.btns{padding:0 16px 14px;display:flex;gap:7px;flex-wrap:wrap}
+.tgb{background:var(--surf3);border:1px solid var(--line);border-radius:8px;padding:6px 13px;font-size:13px;color:#bcd4e6}
+.note{padding:0 16px 14px;font-size:13px;color:var(--dim);font-style:italic}
+
+/* tabs */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.tb{background:var(--surf2);border:1px solid var(--line);color:var(--mut);padding:8px 15px;border-radius:100px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.15s}
+.tb:hover{color:var(--tx);border-color:var(--dim)}
+.tb.on{background:var(--acc);border-color:var(--acc);color:#1a1210;font-weight:600}
+.tp{display:none} .tp.on{display:block}
+
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+th{background:var(--surf2);text-align:left;padding:11px 14px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid rgba(51,47,44,.6);vertical-align:top;color:#ded7ce}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+
+/* flowmap */
+.flow{display:flex;flex-direction:column;gap:0;margin:20px 0}
+.fnode{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.fnode .ic{width:30px;height:30px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--acc);flex:0 0 auto}
+.fnode .fc{flex:1}
+.fnode .fn{font-weight:650;font-size:15px;margin-bottom:2px}
+.fnode .fd{font-size:13.5px;color:var(--mut)}
+.fnode .fm{font-size:12px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+.farr{height:20px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px}
+.fnode.split{border-color:rgba(155,123,184,.35)} .fnode.split .ic{color:var(--pur)}
+.fnode.human{border-color:rgba(217,164,65,.35)} .fnode.human .ic{color:var(--warn)}
+.fnode.win{border-color:rgba(107,163,104,.4)} .fnode.win .ic{color:var(--ok)}
+
+.tagl{display:inline-block;background:var(--surf2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--gold);font-family:ui-monospace,Menlo,monospace;margin:2px 3px 2px 0}
+
+.bad-t{color:#e08477} .ok-t{color:#8fc98b}
+.draft{background:linear-gradient(135deg,rgba(201,162,39,.12),rgba(217,119,87,.07));border:1px solid rgba(201,162,39,.35);border-radius:var(--r);padding:20px 24px;margin:26px 0 0}
+.draft .dt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--gold);margin-bottom:10px;letter-spacing:.01em}
+.draft .dt span{background:rgba(201,162,39,.18);border:1px solid rgba(201,162,39,.4);border-radius:5px;padding:3px 9px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.draft p{font-size:14.5px;color:#ded7ce;margin-bottom:9px}
+.draft p:last-child{margin-bottom:0}
+.draft ul{margin:0 0 9px 20px;font-size:14.5px}
+.old{background:rgba(194,91,78,.07);border:1px solid rgba(194,91,78,.22);border-radius:10px;padding:14px 16px;font-size:14px;color:#d8c9c5;margin-bottom:10px}
+.new{background:rgba(107,163,104,.07);border:1px solid rgba(107,163,104,.25);border-radius:10px;padding:14px 16px;font-size:14px;margin-bottom:10px;white-space:pre-wrap;line-height:1.65}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px;display:block}
+.lbl.o{color:#c98a80} .lbl.n{color:#8fc98b}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk input{margin-top:4px;width:17px;height:17px;accent-color:var(--acc);cursor:pointer;flex:0 0 auto}
+.chk .txt{flex:1;font-size:14.5px}
+.chk .txt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+footer{border-top:1px solid var(--line);padding-top:26px;color:var(--dim);font-size:13px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kick">Воронка · збірка під запуск 11 серпня</div>
+  <h1>Квіз → бот → пробне заняття<br>Повна воронка з готовими текстами</h1>
+  <p class="sub">Усе, що треба зібрати: перероблений квіз, сторінка «дякую», архітектура чат-бота з сегментацією, 40+ готових повідомлень, правила підключення живої людини, окрема гілка на ВАК-3 і список контенту, який треба зняти. Тексти можна копіювати кнопкою і вставляти як є.</p>
+  <div class="meta">
+    <span class="pill">Пробні: <b>3.09 · 6.09 · 13.09</b></span>
+    <span class="pill">Лекція: <b>12.09</b></span>
+    <span class="pill">Співбесіди ВАК-3: <b>7.09 · 12.09</b></span>
+    <span class="pill">Старт трафіку: <b>11.08</b></span>
+  </div>
+
+  <div class="draft">
+    <div class="dt"><span>Концепт</span> Це не фінальні тексти</div>
+    <p>Документ описує <strong>механіку воронки</strong>: з якої точки в яку рухається людина, що вона бачить на кожному кроці, коли підключається жива людина і за якими правилами. Це та частина, яку я як маркетолог відповідаю і яку можна збирати технічно вже зараз.</p>
+    <p><strong>Усі тексти в документі — заготовки, а не готовий продукт.</strong> Я писав їх, спираючись на мову з вашого сайту й відгуків, але писав ззовні. Особливо це стосується:</p>
+    <ul>
+      <li>усього, що написано <strong>від імені викладача</strong> — скрипти голосових, розмова віч-на-віч після заняття, коло на 10 хвилин;</li>
+      <li>того, як ми <strong>називаємо метод і результат</strong> — я міг ужити слова, які всередині звучать не так;</li>
+      <li><strong>історій та прикладів</strong> — у тексті стоять узагальнені приклади, їх треба замінити реальними, з іменами й дозволом людей.</li>
+    </ul>
+    <p>Пропоную наступний крок: сідаємо разом і проходимо тексти вголос. Там, де я написав «викладач каже», має звучати справжній голос — інакше вся конструкція з персоналізацією не має сенсу, бо люди чують фальш миттєво. Механіку при цьому міняти не доведеться: змінюються слова, не структура.</p>
+  </div>
+</header>
+
+<nav><div class="navin">
+  <a href="#map" class="on">Карта</a>
+  <a href="#quiz">1. Квіз</a>
+  <a href="#ty">2. Дякую</a>
+  <a href="#bot">3. Бот</a>
+  <a href="#book">4. Бронь</a>
+  <a href="#warm">5. Прогрів</a>
+  <a href="#human">6. Жива людина</a>
+  <a href="#day">7. День події</a>
+  <a href="#after">8. Після</a>
+  <a href="#vak3">9. ВАК-3</a>
+  <a href="#assets">10. Контент</a>
+  <a href="#launch">Запуск</a>
+</div></nav>
+
+<!-- ============ MAP ============ -->
+<section id="map">
+  <h2><span class="n">00</span>Карта воронки</h2>
+  <p class="lead">Головна ідея архітектури: <strong>квіз тільки захоплює контакт, кваліфікація відбувається в боті</strong>. Кожне зайве питання в квізі коштує лідів, а в боті питання нічого не коштують — контакт уже ваш. Друга ідея: <strong>дату бронюють у боті, а не у квізі</strong> — це і є справжня причина туди перейти.</p>
+
+  <div class="flow">
+    <div class="fnode"><div class="ic">1</div><div class="fc"><div class="fn">Креатив у Meta / Instagram</div><div class="fd">4 напрями, усі ведуть на квіз. Оптимізація на подію «пройшов квіз», не на оплату</div><div class="fm">Метрика: CTR, CPC, вартість проходження квіза</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode"><div class="ic">2</div><div class="fc"><div class="fn">Квіз — 4 питання, ~40 секунд</div><div class="fd">3 емоційних (уже є) + 1 нове про досвід. Форма: ім'я + телефон + Telegram-нік</div><div class="fm">Метрика: старт → фініш, фініш → заявка</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode split"><div class="ic">⑂</div><div class="fc"><div class="fn">Розвилка за досвідом</div><div class="fd">«Ніколи не пробував» / «Разові МК» → ВАК-1 · «Проходив курс» / «Я актор» → <strong>ВАК-3, співбесіда</strong></div><div class="fm">Одна реклама годує обидва набори</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode"><div class="ic">3</div><div class="fc"><div class="fn">Сторінка «Дякую»</div><div class="fd">Місце ще не заброньоване. Дату обираєш у боті. Плюс чесний рядок про формат</div><div class="fm">Метрика: % переходів у бот</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode"><div class="ic">4</div><div class="fc"><div class="fn">Telegram-бот · вибір дати</div><div class="fd">Персоналізоване вітання по відповіді Q1 → кнопки дат → підтвердження з деталями → кваліфікаційне питання</div><div class="fm">Метрика: % тих, хто обрав дату</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode split"><div class="ic">⑂</div><div class="fc"><div class="fn">Два паралельні треки</div><div class="fd"><strong>Бронь</strong> — транзакційні повідомлення, прив'язані до дати події. <strong>Прогрів</strong> — контент через день, сегментований за бар'єром з Q3</div><div class="fm">Прогрів зупиняється в день події</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode human"><div class="ic">☎</div><div class="fc"><div class="fn">Жива людина — за тригерами</div><div class="fd">Не перейшов у бот · не обрав дату · не підтвердив за 2 дні · написав вільним текстом · не прийшов</div><div class="fm">Правила — у розділі 6</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode"><div class="ic">5</div><div class="fc"><div class="fn">Пробне заняття</div><div class="fd">Практика → 10 хв чесної рамки в колі → викладач віч-на-віч з кожним по 3–5 хв → адміністратор з QR у холі</div><div class="fm">Метрика: доходимість, % заявок на курс</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode"><div class="ic">6</div><div class="fc"><div class="fn">Дожим · 6 дотиків за 10 днів</div><div class="fd">Хто не залишив заявку і хто залишив, але не оплатив. Плюс лекція 12.09 як точка збору всіх сумнівних</div><div class="fm">Дедлайн 19.09, 20:00</div></div></div>
+    <div class="farr">↓</div>
+    <div class="fnode win"><div class="ic">✓</div><div class="fc"><div class="fn">Оплата 1-го місяця → трек утримання</div><div class="fd">З 20.09 працює журнал відвідуваності і дзвінок протягом 24 годин після пропуску</div><div class="fm">Тут ваші справжні гроші — 6, 12 або 18 місяців</div></div></div>
+  </div>
+
+  <div class="box ok">
+    <div class="t">Три принципи, на яких тримається вся конструкція</div>
+    <p><strong>1. Чесність про формат на кожному кроці.</strong> Минулого разу продаж курсу був сюрпризом — і це зʼїло і конверсію, і утримання. Тепер фраза «це відкрите заняття перед набором, наприкінці розкажемо про курс» звучить у квізі, на сторінці «дякую», у боті й у дзвінку. Частина людей відвалиться раніше — і добре, вони відвалилися б усе одно, тільки після ваших витрат.</p>
+    <p style="margin-top:8px"><strong>2. Мікро-зобов'язання замість «ні до чого не зобов'язує».</strong> Ця фраза комфортна, але вона прямо знижує доходимість: людині нічого не варто не прийти. Замінюємо на «місць 14, якщо плани зміняться — натисни кнопку, віддамо іншому». Легкий вихід + відчуття, що місце чиєсь, працює краще за «приходь коли хочеш».</p>
+    <p style="margin-top:8px"><strong>3. Бот несе тепло, людина — рішення.</strong> Бот робить те, що бот робить добре: вчасно нагадує, дає деталі, показує відео, збирає теги. Людина підключається там, де є вагання або мовчання. Це прописано тригерами, а не «за відчуттям».</p>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <h2><span class="n">01</span>Квіз: що змінити</h2>
+  <p class="lead">Ваш квіз хороший — емоційні питання влучні і дають реальну сегментацію. Проблеми не в питаннях, а в обгортці: обіцянка на обкладинці, розсинхрон «ти/ви», форма, яка обіцяє Telegram і просить телефон, і фраза, яка вбиває доходимість.</p>
+
+  <h3>Що ламається зараз</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Що</th><th>Чому це коштує грошей</th><th>Фікс</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Помилка «мійстерності»</strong> на першому екрані</td><td>Перше, що бачить холодний трафік. Для школи, яка вчить мові й голосу, це б'є по довірі сильніше, ніж здається</td><td>«майстерності»</td></tr>
+      <tr><td><strong>«Це вас ні до чого не зобов'язує!»</strong></td><td>Найдорожчий рядок у квізі. Ви прямо повідомляєте, що не прийти — нормально. Доходимість на безкоштовні події і так 55–65%, а ця фраза її знижує</td><td>Замінити на м'яке зобов'язання + легкий вихід</td></tr>
+      <tr><td><strong>Розсинхрон «ти» і «ви»</strong></td><td>Обкладинка — «мрієте», питання — «ти», форма — «вкажіть». Виглядає як зібране з різних джерел, підсвідомо знижує довіру</td><td>Скрізь «ти» — це ваш TOV і питання вже такі</td></tr>
+      <tr><td><strong>Форма обіцяє Telegram, а просить телефон</strong></td><td>Заголовок каже «вкажіть свій Telegram», поля — ім'я і номер. Людина плутається, частина кидає на останньому кроці</td><td>Просити і те, і те: телефон обов'язково, нік — опційно</td></tr>
+      <tr><td><strong>Немає жодного слова про те, що буде продаж курсу</strong></td><td>Це і є корінь минулого провалу. Людина приходить «просто спробувати» і потрапляє на презентацію</td><td>Один чесний рядок на формі</td></tr>
+      <tr><td><strong>Немає питання про досвід</strong></td><td>Ви втрачаєте всіх кандидатів на ВАК-3, які приходять з цієї ж реклами. Вони отримують запрошення на пробне для новачків і не повертаються</td><td>Додати Q4 — воно ж розвилка на два курси</td></tr>
+      <tr><td><strong>«Знак всесвіту»</strong></td><td>Не помилка — для вашої аудиторії езотерична нота радше працює. Але звужує: частина людей з запитом «впевненість для роботи» відсіється</td><td>Тестувати другий варіант обкладинки без езотерики</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Нові тексти</h3>
+
+  <h4>Обкладинка — варіант A (основний)</h4>
+  <div class="msg">
+    <div class="msgh"><span class="when">Екран 1</span><span class="who">Заголовок + підзаголовок + кнопка</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Давно думаєш спробувати акторські курси — і щоразу відкладаєш?
+
+4 питання за 40 секунд — і ми запросимо тебе на безкоштовне відкрите заняття у ТОТЕАТР.хаб на Подолі.
+
+Відповіді потрібні нам не для галочки: за ними ми зрозуміємо, з чим ти приходиш, і підготуємось саме до тебе.
+
+[ Почати ]</div>
+  </div>
+
+  <h4>Обкладинка — варіант B (на тест, без езотерики, ближче до реального мотиву)</h4>
+  <div class="msg">
+    <div class="msgh"><span class="when">Екран 1 · A/B</span><span class="who">Другий варіант для спліту</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Більшість людей приходять до нас не за акторством.
+
+Вони приходять, бо втомились грати роль у власному житті.
+
+4 питання за 40 секунд — і ми запросимо тебе на безкоштовне відкрите заняття у ТОТЕАТР.хаб на Подолі.
+
+[ Почати ]</div>
+  </div>
+
+  <div class="box"><div class="t">Питання 1, 2, 3 — залишаємо як є</div><p>Вони працюють. «Як реагує твоє тіло та голос…», «Якби ти міг(ла) змінити одну річ…», «Що тебе зупиняло…» — це три різні осі: тілесний патерн, мотив і бар'єр. Саме на них будується вся подальша сегментація в боті. Єдине — приберіть емодзі з відповідей Q1 для консистентності з рештою (у Q2 і Q3 їх немає).</p></div>
+
+  <h4>Нове питання 4 — і воно ж розвилка на два курси</h4>
+  <div class="msg">
+    <div class="msgh"><span class="when">Екран 5</span><span class="who">Ставити <b>після</b> трьох емоційних — там уже є залученість, відвал мінімальний</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Який у тебе досвід зі сценою?
+
+○ Ніколи не пробував(ла) — все з нуля
+○ Був(ла) на разових майстер-класах чи воркшопах
+○ Проходив(ла) акторський курс або студію
+○ Я актор(ка) — граю або грав(ла)</div>
+    <div class="note">Перші два варіанти → трек ВАК-1, запрошення на пробне. Два останні → трек ВАК-3, запрошення на співбесіду 7.09 або 12.09. Це одна реклама, яка годує обидва набори.</div>
+  </div>
+
+  <h4>Форма — повністю переписана</h4>
+  <div class="msg">
+    <div class="msgh"><span class="when">Екран 6</span><span class="who">Заголовок, підзаголовок, поля, кнопка</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Останній крок — куди надіслати запрошення
+
+Заняття проходять у нашому просторі на Подолі, Верхній Вал 16/4. Групи невеликі: 14 місць.
+
+Одразу скажемо чесно: це відкрите заняття перед набором на Великий акторський курс. Наприкінці ми хвилин десять розкажемо, що це за курс — щоб для тебе це не було несподіванкою. Прийти, спробувати й піти — абсолютно нормально.
+
+Ім'я *
+Телефон *
+Нік у Telegram (щоб надіслати деталі — не обов'язково)
+
+☐ Погоджуюсь з політикою конфіденційності
+
+[ Отримати запрошення ]</div>
+  </div>
+
+  <div class="box warn">
+    <div class="t">Що саме змінилось у формі і чому</div>
+    <p><strong>«14 місць»</strong> замість «ні до чого не зобов'язує» — місце стає чиїмось, а не абстрактним. Має бути правдою.</p>
+    <p style="margin-top:6px"><strong>Чесний абзац про курс</strong> — це не відлякує, це фільтрує. Ті, хто відвалиться тут, відвалилися б на самому занятті, тільки після того, як ви заплатили за їхній прихід.</p>
+    <p style="margin-top:6px"><strong>Telegram-нік опційним полем</strong> — навіть якщо людина його не заповнить, ви попросите перейти в бот на наступному екрані. Але заповнений нік дає адміністратору другий канал на випадок, коли не беруть слухавку.</p>
+    <p style="margin-top:6px"><strong>«Отримати запрошення»</strong> замість «Забронювати» — бо бронь ще попереду, у боті. Не обіцяйте на кнопці те, чого не відбувається.</p>
+  </div>
+</section>
+
+<!-- ============ THANK YOU ============ -->
+<section id="ty">
+  <h2><span class="n">02</span>Сторінка «Дякую»</h2>
+  <p class="lead">Найважливіша сторінка воронки і зазвичай найзанедбаніша. Її задача одна — переказати людину в бот, поки вона ще гаряча. Мотивація має бути механічною, а не декларативною: не «підпишись, там буде корисне», а «місце ще не заброньоване, дату обираєш там».</p>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Сторінка</span><span class="who">Повний текст, як є</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Готово. Твої відповіді ми отримали.
+
+Але місце ще не заброньоване — дату ти обираєш сам(а).
+
+[ ОБРАТИ ДАТУ В TELEGRAM ]
+
+Це 30 секунд. У боті ти:
+— обираєш зручну дату з трьох
+— одразу бачиш, як нас знайти і що взяти з собою
+— дивишся, як насправді виглядає заняття — 2 хвилини відео
+— отримаєш нагадування, щоб не забути
+— можеш поставити будь-яке питання: відповідає жива людина, не автовідповідач
+
+Не користуєшся Telegram? Нічого страшного — ми зателефонуємо протягом 15 хвилин і забронюємо дату разом.
+
+——
+
+Що це взагалі за заняття
+
+Дві години практики: тіло, голос, увага, гра. Нічого не треба вміти заздалегідь — до нас так приходить більшість. Ніхто не виступає соло перед іншими, оцінок тут немає в принципі.
+
+І чесно, щоб не було сюрпризу: це відкрите заняття перед набором на Великий акторський курс. Наприкінці ми хвилин десять розкажемо, що це за курс. Далі — твоє рішення, нікого не вмовляють.
+
+ТОТЕАТР.хаб · Верхній Вал 16/4, третій поверх · Поділ</div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h4 style="margin-top:0">Технічно</h4><p style="font-size:14px;margin:0">Кнопка — deep link у бот з UTM і <code>ref</code>, щоб зв'язати відповіді квіза з підпискою. На десктопі поруч показати QR: людина сканує телефоном і потрапляє в бот з мобільного.</p></div>
+    <div class="card"><h4 style="margin-top:0">Одразу після сабміту</h4><p style="font-size:14px;margin:0">Заявка падає в CRM зі всіма відповідями. Таймер на 20 хвилин: якщо за цей час не було <code>/start</code> у боті — задача адміністратору на дзвінок.</p></div>
+    <div class="card"><h4 style="margin-top:0">Резервний канал</h4><p style="font-size:14px;margin:0">Якщо людина залишила Telegram-нік, але не перейшла — за 2 години пише жива людина в особисті, не бот. Одне речення, без пресингу.</p></div>
+  </div>
+</section>
+
+<!-- ============ BOT ARCH ============ -->
+<section id="bot">
+  <h2><span class="n">03</span>Бот: архітектура і сегменти</h2>
+  <p class="lead">Бот робить чотири речі: бронює дату, знімає заперечення відповідним контентом, вчасно нагадує і збирає теги. Усе інше — робота людини.</p>
+
+  <h3>Три осі сегментації</h3>
+  <div class="grid g3">
+    <div class="card">
+      <h4 style="margin-top:0;color:var(--blue)">Вісь A · Q1 — тілесний патерн</h4>
+      <p style="font-size:14px">Використовується <strong>один раз</strong>, у першому повідомленні, як персоналізація. Не маршрутизує, але дає ефект «нас почули».</p>
+      <div><span class="tagl">body_freeze</span><span class="tagl">body_mask</span><span class="tagl">body_chaos</span><span class="tagl">body_drive</span></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;color:var(--pur)">Вісь B · Q2 — мотив</h4>
+      <p style="font-size:14px">Задає <strong>емоційну рамку</strong>: заради чого людина йде. Впливає на 2 повідомлення прогріву і на те, який кейс показати.</p>
+      <div><span class="tagl">m_freedom</span><span class="tagl">m_tribe</span><span class="tagl">m_voice</span><span class="tagl">m_stage</span></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;color:var(--acc)">Вісь C · Q3 — бар'єр</h4>
+      <p style="font-size:14px"><strong>Головна вісь маршрутизації.</strong> Визначає весь трек прогріву: які заперечення знімаємо, яке голосове надсилаємо, який кейс.</p>
+      <div><span class="tagl">b_judge</span><span class="tagl">b_doubt</span><span class="tagl">b_time</span><span class="tagl">b_ready</span></div>
+    </div>
+  </div>
+
+  <h3>Службові теги</h3>
+  <div class="card">
+    <p style="margin-bottom:10px;font-size:14.5px">Мінімальний набір, без якого воронка не керується:</p>
+    <div>
+      <span class="tagl">exp_zero</span><span class="tagl">exp_mk</span><span class="tagl">exp_course</span><span class="tagl">exp_actor</span>
+      <span class="tagl">track_vak1</span><span class="tagl">track_vak3</span>
+      <span class="tagl">date_0309</span><span class="tagl">date_0609</span><span class="tagl">date_1309</span><span class="tagl">date_none</span>
+      <span class="tagl">q_2evenings</span><span class="tagl">q_1evening</span><span class="tagl">q_unsure</span>
+      <span class="tagl">confirmed</span><span class="tagl">attended</span><span class="tagl">noshow</span>
+      <span class="tagl">applied</span><span class="tagl">paid</span><span class="tagl">moved_next</span>
+      <span class="tagl">human_needed</span><span class="tagl">lecture_1209</span>
+    </div>
+    <p class="hint">Правило: щойно людина отримує <code>applied</code> або <code>paid</code> — усі прогрівальні розсилки для неї вимикаються. Найчастіша помилка в ботах — людина вже заплатила, а їй далі приходить «ще не пізно спробувати».</p>
+  </div>
+
+  <h3>Перші три повідомлення — одразу після /start</h3>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Миттєво</span><span class="who">M1 · вітання з персоналізацією по Q1</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, привіт. Це бот ТОТЕАТРУ — тут усе про твоє відкрите заняття.
+
+Я бачу твої відповіді. {ПЕРСОНАЛІЗАЦІЯ_Q1}
+
+Давай оберемо дату — це найшвидша частина.</div>
+    <div class="btns"><span class="tgb">Середа, 3 вересня · 18:30</span><span class="tgb">Субота, 6 вересня · 15:00</span><span class="tgb">Неділя, 13 вересня · 15:00</span><span class="tgb">Поки не готовий(а) обирати</span></div>
+  </div>
+
+  <h4>Варіанти {ПЕРСОНАЛІЗАЦІЯ_Q1}</h4>
+  <div class="tabs" data-g="p1">
+    <button class="tb on" data-t="p1a">Завмираю</button>
+    <button class="tb" data-t="p1b">Вмикаю «Актора»</button>
+    <button class="tb" data-t="p1c">Хаос</button>
+    <button class="tb" data-t="p1d">Драйв</button>
+  </div>
+  <div class="tp on" id="p1a"><div class="msg"><div class="msgh"><span class="when">body_freeze</span><span class="who">Вставка в M1</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що в такі моменти тіло дерев'яніє, а голос стає тихим. Це найчастіше, з чим до нас приходять. І це саме те, з чим ми починаємо працювати з першої зустрічі — не через «переборюй себе», а через тіло.</div></div></div>
+  <div class="tp" id="p1b"><div class="msg"><div class="msgh"><span class="when">body_mask</span><span class="who">Вставка в M1</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що вмикаєш «актора»: зовні впевненість, всередині напруга і втома. Це найвиснажливіший варіант — бо ніхто навколо не бачить, скільки він коштує. Ми працюємо саме з цим розривом.</div></div></div>
+  <div class="tp" id="p1c"><div class="msg"><div class="msgh"><span class="when">body_chaos</span><span class="who">Вставка в M1</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що всередині хаос — багато зайвих рухів і думок. Хороша новина: там багато енергії. Її не треба гасити, її треба навчитись спрямовувати — і це навичка, а не риса характеру.</div></div></div>
+  <div class="tp" id="p1d"><div class="msg"><div class="msgh"><span class="when">body_drive</span><span class="who">Вставка в M1</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що увага тебе радше заводить, і питання лише в тому, щоб керувати цією енергією свідомо. Тоді тобі буде цікаво — у нас якраз про керування, а не про «розкріпачення».</div></div></div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Після вибору дати</span><span class="who">M2 · підтвердження, деталі, чесність про формат</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Записав тебе на {ДАТА}, {ЧАС}.
+
+Де: Верхній Вал 16/4, третій поверх, двері ліворуч. ТОТЕАТР.хаб, Поділ. Ось як виглядає вхід — щоб не шукати: {ФОТО_ВХОДУ}
+
+Що взяти: зручний одяг, у якому не шкода рухатись, і шкарпетки. Взуття знімаємо.
+
+Що буде: дві години практики — тіло, голос, увага, гра. Нічого не треба вміти заздалегідь, більшість приходить саме так. Ніхто не виступає соло перед іншими. Оцінок тут немає в принципі.
+
+І чесно, щоб не було сюрпризу: це відкрите заняття перед набором на Великий акторський курс. Наприкінці ми хвилин десять розкажемо, що це за курс. Далі — твоє рішення, нікого не вмовляють.
+
+У групі 14 місць. Якщо плани зміняться — просто натисни кнопку нижче, я перенесу тебе на іншу дату й віддам місце комусь ще.
+
+Нагадаю за день і за дві години до початку.</div>
+    <div class="btns"><span class="tgb">Все чітко, буду</span><span class="tgb">Перенести на іншу дату</span></div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">+3 хвилини</span><span class="who">M3 · кваліфікація. Контакт уже ваш, тому питання безкоштовне</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">І останнє питання — воно допоможе нам зрозуміти, як з тобою говорити далі. Відповідь ні на що не впливає, просто чесно:
+
+Скільки вечорів на тиждень ти реально можеш звільняти під щось для себе?</div>
+    <div class="btns"><span class="tgb">Два і більше</span><span class="tgb">Один</span><span class="tgb">Поки не знаю</span></div>
+  </div>
+
+  <div class="box warn">
+    <div class="t">Що робити з відповіддю на кваліфікацію</div>
+    <p><strong>«Два і більше»</strong> <span class="tagl">q_2evenings</span> — це ваш основний сегмент. Пріоритет у дзвінках, повний прогрів, після заняття — розмова про курс без пом'якшень.</p>
+    <p style="margin-top:6px"><strong>«Один»</strong> <span class="tagl">q_1evening</span> — курс іде двічі на тиждень, тому тут буде заперечення. Не приховуйте: у прогріві дайте окреме повідомлення про те, як люди поєднують це з роботою, і чесно скажіть на занятті, що пропуски трапляються і це не катастрофа.</p>
+    <p style="margin-top:6px"><strong>«Поки не знаю»</strong> <span class="tagl">q_unsure</span> — не викидати, але й не витрачати на них дзвінки в першу чергу. М'якший трек, більше контенту, менше пресингу. Частина з них дозріє до наступного набору — і саме тому їх треба зберегти в базі.</p>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Гілка</span><span class="who">Якщо натиснув «Поки не готовий(а) обирати»</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Зрозуміло, без проблем.
+
+Тоді я просто залишу тебе тут і буду час від часу показувати, як у нас усе влаштовано — без спаму, кілька повідомлень. Дати нікуди не зникнуть: 3, 6 і 13 вересня, обрати можна будь-коли однією кнопкою.
+
+Якщо зручніше з людиною, а не з ботом — напиши сюди що завгодно, тобі відповість Оксана, наша адміністраторка.</div>
+    <div class="btns"><span class="tgb">Обрати дату</span><span class="tgb">Маю питання</span></div>
+    <div class="note">Тег <span class="tagl">date_none</span>. Ці люди отримують прогрів, але без нагадувань про подію. На третій день — дзвінок від адміністратора.</div>
+  </div>
+</section>
+
+<!-- ============ BOOKING TRACK ============ -->
+<section id="book">
+  <h2><span class="n">04</span>Трек «Бронь»: транзакційні повідомлення</h2>
+  <p class="lead">Прив'язані до дати події, не до дати підписки. Йдуть паралельно з прогрівом. Це найдешевша частина воронки з найвищою віддачею: два нагадування скорочують no-show приблизно на 38%.</p>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">За 2 дні</span><span class="who">Підтвердження участі. <b>Ключове повідомлення всього треку</b></span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, післязавтра, {ДАТА}, о {ЧАС} — твоє заняття.
+
+Підтвердь, будь ласка, що будеш. У групі 14 місць, і ми тримаємо твоє.
+
+Якщо не виходить — це нормально, просто натисни другу кнопку. Перенесу на іншу дату або залишу тебе тут до наступного набору.</div>
+    <div class="btns"><span class="tgb">Підтверджую, буду</span><span class="tgb">Не зможу</span></div>
+    <div class="note">Хто натиснув «Підтверджую» → <span class="tagl">confirmed</span>. Хто не натиснув нічого протягом 12 годин → задача адміністратору на дзвінок. Це найточніший сигнал майбутнього no-show, який у вас є.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">За 1 день</span><span class="who">Практичні деталі. Без продажу</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Завтра о {ЧАС} чекаємо на тебе.
+
+Верхній Вал 16/4, третій поверх, двері ліворуч. Ось вхід і сходи, щоб не шукати: {ФОТО}
+
+Зручний одяг і шкарпетки — взуття знімаємо. Води можна не брати, у нас є.
+
+Приходь хвилин на десять раніше: спокійно роздягнутись, роздивитись простір, видихнути. Заходити в зал, коли всі вже почали, найнеприємніше — тому краще з запасом.
+
+До завтра 🖤</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">За 2 години</span><span class="who">Коротко. Довгий текст тут не читають</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Через дві години починаємо.
+
+Верхній Вал 16/4, третій поверх, двері ліворуч.
+{ЛОКАЦІЯ_НА_КАРТІ}
+
+Чекаємо.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Того ж вечора</span><span class="who">Якщо не прийшов · <span class="tagl">noshow</span></span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, не побачили тебе сьогодні.
+
+Буває — плани, робота, втома, що завгодно. Місце ми тримали, але не переживай, це не проблема.
+
+Наступне заняття {НАСТУПНА_ДАТА}. Перенести тебе туди?</div>
+    <div class="btns"><span class="tgb">Так, перенесіть</span><span class="tgb">Не зараз</span></div>
+    <div class="note">Ключове — жодного докору. Людина й так почувається незручно; докір закриває її остаточно, а м'який тон повертає відчутну частину. Хто натиснув «Не зараз» → лишається в базі, отримує запрошення на лекцію 12.09.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">За 3 дні до 12.09</span><span class="who">Запрошення на лекцію — для всіх, хто ще не оплатив</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, 12 вересня о 10:00 Оленка — засновниця й режисерка ТОТЕАТРУ — проводить відкриту зустріч.
+
+Три години про те, як тіло тримає те, що ми не говоримо словами, і що з цим робить театр. З практикою, не лекція під слайди.
+
+Це остання наша відкрита подія перед стартом курсу 20 вересня. Якщо ти вагаєшся або не встиг(ла) на заняття — приходь сюди, тут буде найповніша картина.
+
+Вхід вільний, але місця обмежені простором.</div>
+    <div class="btns"><span class="tgb">Реєструюсь</span><span class="tgb">Не зможу</span></div>
+  </div>
+</section>
+
+<!-- ============ WARMING ============ -->
+<section id="warm">
+  <h2><span class="n">05</span>Трек «Прогрів»: контент по сегментах</h2>
+  <p class="lead">Йде через день з моменту підписки. Зупиняється в день події. Маршрутизація — за бар'єром з Q3, бо саме бар'єр визначає, що людину зупиняє. Два повідомлення в середині сегментовані ще й за мотивом з Q2.</p>
+
+  <div class="box"><div class="t">Правило довжини</div><p>Трафік стартує 11 серпня, перша подія 3 вересня — між підпискою і подією може бути від 2 днів до 3 тижнів. Тому трек будується як <strong>черга</strong>: повідомлення йдуть через день, але за 2 дні до події прогрів ставиться на паузу і вмикається трек «Бронь». Після події — або дожим, або, якщо не прийшов, черга продовжується до наступної дати.</p></div>
+
+  <div class="tabs" data-g="w">
+    <button class="tb on" data-t="wA">Страх оцінки · b_judge</button>
+    <button class="tb" data-t="wB">Сумніви в собі · b_doubt</button>
+    <button class="tb" data-t="wC">Графік · b_time</button>
+    <button class="tb" data-t="wD">Готовий(а) · b_ready</button>
+  </div>
+
+  <!-- b_judge -->
+  <div class="tp on" id="wA">
+    <div class="box bad" style="margin-top:0"><div class="t">Що насправді за цим стоїть</div><p>«А раптом я буду виглядати смішно» — це не про акторство. Це страх бути побаченим і оціненим, який у людини вже є в житті, а сцена його просто загострює. Тому переконувати «та не бійся» безглуздо. Працює одне: показати механіку — що конкретно відбувається в залі і чому там неможливо осоромитись.</p></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 1</span><span class="who">Відео + текст</span><button class="cp">Копіювати</button></div><div class="msgb">{Ім'я}, ти написав(ла), що зупиняє страх виглядати смішно. Давай я одразу покажу, як це виглядає насправді.
+
+{ВІДЕО: 90 секунд із заняття — розминка, парна робота, сміх}
+
+Що важливо: у нас немає «правильно» і «неправильно». Немає викладача, який каже «не так». Ніхто не сидить у залі й не дивиться, як ти виступаєш — на першому занятті взагалі ніхто не виступає соло.
+
+Перші пів години всі роблять одне й те саме одночасно. Це найшвидший спосіб перестати відчувати себе під прицілом — коли навколо роблять те саме двадцять людей.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 3</span><span class="who">Історія людини з тим самим бар'єром</span><button class="cp">Копіювати</button></div><div class="msgb">Історія, яку тут згадують найчастіше.
+
+Жінка прийшла на пробне і перші двадцять хвилин простояла біля стіни. Не робила вправи, просто дивилась. Викладачка підійшла один раз і сказала: «Можеш стояти скільки треба. Коли захочеш — заходь».
+
+Вона зайшла на тридцятій хвилині. Через пів року читала свій монолог у залі, де сиділо сорок людей.
+
+Це не історія про силу волі. Це історія про те, що ніхто нікого не тягне. Ти сам(а) вирішуєш, коли зробити крок — і саме тому він урешті стається.</div><div class="note">Замінити на вашу реальну історію з іменем і, якщо людина дозволить, з фото. Реальне ім'я підвищує довіру в рази.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 5</span><span class="who">Голосове від викладача · 50–60 секунд</span><button class="cp">Копіювати</button></div><div class="msgb">{ГОЛОСОВЕ}
+
+Скрипт для запису:
+
+«Привіт. Це {Ім'я викладача} з ТОТЕАТРУ. Хочу сказати одну річ тим, хто боїться виглядати смішно.
+
+За ці роки через мої групи пройшли сотні людей. І знаєш, що я помітила? Ті, хто найбільше боявся, майже завжди виявлялись найцікавішими на сцені. Бо вони насправді відчувають — просто звикли це ховати.
+
+Смішно виглядає не той, хто пробує. Смішно виглядає той, хто вдає, що йому все одно.
+
+Приходь. Тобі не треба нічого показувати першого дня. Просто побудь у кімнаті.»</div><div class="note">Записати один раз, надсилати всьому сегменту. Голос викладача працює на порядок сильніше за текст — це і є та персоналізація, яка не потребує ручної роботи.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 7</span><span class="who">Соцдоказ найвищої проби — монолог випускника</span><button class="cp">Копіювати</button></div><div class="msgb">{ВІДЕО: монолог випускника ВАК}
+
+Це {Ім'я}, {професія}. Рік тому {він/вона} прийшов(ла) на таке саме відкрите заняття і теж написав(ла), що боїться виглядати дурнувато.
+
+Ми показуємо це не щоб вразити. А щоб було видно точку, з якої люди починають, і точку, до якої доходять за пів року. Обидві реальні.</div></div>
+  </div>
+
+  <!-- b_doubt -->
+  <div class="tp" id="wB">
+    <div class="box bad" style="margin-top:0"><div class="t">Що насправді за цим стоїть</div><p>«У мене немає таланту, слуху, голосу» — людина заздалегідь виправдовує можливу невдачу, щоб не було боляче. Сперечатись («та ні, у тебе точно є!») не працює, бо звучить як лестощі. Працює переозначення: талант тут узагалі не критерій, критерій інший.</p></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 1</span><span class="who">Відео + переозначення критерію</span><button class="cp">Копіювати</button></div><div class="msgb">{Ім'я}, ти написав(ла), що сумніваєшся — чи є в тебе талант, голос, дані.
+
+Скажу прямо: у нас це не критерій. Взагалі.
+
+{ВІДЕО: 90 секунд із заняття}
+
+Театр, яким ми займаємось, тілесно-орієнтований. Це означає, що ми не вчимо «грати» — ми повертаємо людині доступ до власного тіла, голосу й емоцій. Голос ставиться. Пластика напрацьовується. Присутність тренується, як м'яз.
+
+Єдине, чого не можна натренувати — готовність бути чесним. І от вона у тебе або є, або ні. Судячи з того, як ти відповів(ла) на питання, є.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 3</span><span class="who">Цифра + нормалізація</span><button class="cp">Копіювати</button></div><div class="msgb">Одна цифра, яка зазвичай усе ставить на місце.
+
+У наших групах переважна більшість людей ніколи в житті не була на сцені. Бухгалтери, айтішники, лікарі, підприємці, викладачі. Люди, які востаннє щось «грали» на шкільному ранку.
+
+І ще: до нас приходять не за акторством. Один з наших випускників написав так: «В мене не було акторських амбіцій, коли я прийшла у ВАК. Але був один з найскладніших періодів у житті».
+
+Талант для цього не потрібен. Потрібно прийти.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 5</span><span class="who">Голосове від викладача</span><button class="cp">Копіювати</button></div><div class="msgb">{ГОЛОСОВЕ}
+
+Скрипт для запису:
+
+«Привіт, це {Ім'я викладача}.
+
+Мені майже на кожному наборі кажуть: у мене немає голосу. І майже завжди це неправда. Є голос, який людина сама собі заборонила — колись хтось сказав "не кричи", "не привертай уваги", "тихіше" — і воно лишилось у тілі.
+
+Ми не додаємо тобі нічого нового. Ми знімаємо те, що наросло зверху.
+
+Тому питання не в тому, чи є в тебе талант. Питання в тому, чи цікаво тобі подивитись, що там під сподом.»</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 7</span><span class="who">До / після</span><button class="cp">Копіювати</button></div><div class="msgb">{ВІДЕО: перше заняття групи і випускний показ тієї ж групи}
+
+Ліворуч — перший тиждень. Праворуч — пів року по тому, той самий чоловік.
+
+Між цими двома кадрами немає таланту. Між ними є 48 занять.</div></div>
+  </div>
+
+  <!-- b_time -->
+  <div class="tp" id="wC">
+    <div class="box bad" style="margin-top:0"><div class="t">Що насправді за цим стоїть</div><p>«Боюсь, що це займе весь вільний час» — єдиний з чотирьох бар'єрів, який <strong>раціональний</strong>. Тому й знімається він не емоцією, а конкретикою: точні години, точна кількість занять, чесна відповідь про пропуски і про помісячну оплату. Тут найгірше, що можна зробити — розмито відповісти.</p></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 1</span><span class="who">Гола конкретика. Без ліричних вступів</span><button class="cp">Копіювати</button></div><div class="msgb">{Ім'я}, ти написав(ла), що зупиняє графік. Тоді без прелюдій — ось усі цифри одразу.
+
+Відкрите заняття: дві години, один раз.
+
+Якщо далі підеш на курс:
+— вівторок, 18:30–20:30
+— неділя, 15:00–17:00
+Все. Два рази на тиждень по дві години.
+
+Оплата помісячна — 5 800 ₴. Не за весь курс, а за місяць. Не сподобалось після першого — не платиш за другий, ніяких договорів і зобов'язань.
+
+Курс триває пів року. Це багато, і ми це не приховуємо: за два місяці нічого не змінюється, тому ми й не робимо двомісячних курсів.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 3</span><span class="who">Чесна відповідь про пропуски</span><button class="cp">Копіювати</button></div><div class="msgb">Питання, яке нам ставлять найчастіше: а якщо я пропущу?
+
+Чесно: пропускають усі. Робота, відрядження, хвороби, тривоги, життя. За пів року немає жодної людини, яка не пропустила б нічого.
+
+Що з цим робимо ми: після пропуску тобі телефонують і коротко розповідають, що було, щоб ти не випав(ла) з контексту. Це не формальність — це найважливіше, що ми робимо для тих, хто працює.
+
+Що не робимо: не соромимо і не рахуємо пропуски. Ти платиш за місяць, а не за відвідування.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 5</span><span class="who">Голосове — від студента, а не викладача</span><button class="cp">Копіювати</button></div><div class="msgb">{ГОЛОСОВЕ}
+
+Скрипт — записати від реального студента з навантаженою роботою:
+
+«Привіт. Мене звати {Ім'я}, я {професія}, працюю зазвичай до сьомої-восьмої.
+
+Коли я йшов на курс, був упевнений, що зіллюся через місяць. Не зіллявся. І знаєш, що виявилось? Вівторок став єдиним вечором на тижні, коли я взагалі не думаю про роботу. Дві години, коли телефон лежить у сумці й нікому не треба відповідати.
+
+Це не забирає час. Це, як не дивно, його повертає.»</div><div class="note">Це найсильніше голосове з чотирьох, бо говорить не той, хто продає. Знайдіть студента з роботою в офісі — запис на телефон, без монтажу.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 7</span><span class="who">Зняття останнього ризику</span><button class="cp">Копіювати</button></div><div class="msgb">І остання річ, яку варто сказати прямо.
+
+Ти нічим не ризикуєш на вході. Відкрите заняття безкоштовне. Якщо після нього вирішиш іти далі — платиш один місяць, 5 800 ₴, і дивишся. Не пішло — просто не платиш наступний.
+
+Ми не беремо передоплату за пів року і не підписуємо договорів на курс. Не тому, що добрі, а тому, що вважаємо: людина має лишатись, поки їй це потрібно, а не поки діє передоплата.</div></div>
+  </div>
+
+  <!-- b_ready -->
+  <div class="tp" id="wD">
+    <div class="box ok" style="margin-top:0"><div class="t">Що насправді за цим стоїть</div><p>«Нічого не зупиняло, просто шукав правильне місце» — це найгарячіший сегмент. Їх не треба прогрівати, їх треба <strong>не втратити</strong>: дати конкретику про курс раніше за інших і швидше вивести на рішення. Довгий емоційний прогрів тут радше дратує.</p></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 1</span><span class="who">Коротко і по суті. Одразу про курс</span><button class="cp">Копіювати</button></div><div class="msgb">{Ім'я}, ти написав(ла), що просто шукав(ла) правильне місце. Тоді не буду розганяти — ось усе по суті.
+
+ТОТЕАТР — єдиний тілесно-орієнтований театр в Україні. У нас 11 вистав у репертуарі, трупа грає в Курбаса, школа й театр — це одні й ті самі люди.
+
+Великий акторський курс: пів року, двічі на тиждень, 5 800 ₴/міс помісячно. На виході — власний монолог, який ти напишеш сам(а), і виступ перед глядачем у нашому залі.
+
+Далі є ВАК-2 і ВАК-3. Повний шлях — півтора роки, і це найдовша траєкторія на київському ринку.
+
+{ВІДЕО: монолог випускника}
+
+Питання є? Пиши сюди, відповім особисто.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 3</span><span class="who">Чим ви відрізняєтесь. Порівняння без назв</span><button class="cp">Копіювати</button></div><div class="msgb">Якщо ти дивився(лась) інші школи — ось чесна різниця.
+
+Більшість київських курсів дають 2–4 місяці й обіцяють «розкриття потенціалу». Дехто вчить на кіноактора: шоурил, кастинги, портфоліо. Це нормальні продукти, просто інші.
+
+Ми не про це. Ми про тіло, голос і присутність — і про те, щоб на сцені сталося щось справжнє, а не зігране. Наш курс довгий саме тому, що з тілом швидко не буває.
+
+Якщо тобі потрібен шоурил за три місяці — ми не найкращий вибір, і краще сказати це зараз. Якщо тобі потрібно повернутись до себе — це те місце.</div></div>
+
+    <div class="msg"><div class="msgh"><span class="when">День 5</span><span class="who">Пряме запрошення від викладача, голосом</span><button class="cp">Копіювати</button></div><div class="msgb">{ГОЛОСОВЕ}
+
+Скрипт:
+
+«Привіт, це {Ім'я викладача}. Я побачила твої відповіді — ти з тих, хто вже готовий, просто чекав місця.
+
+Тоді скажу прямо: приходь на заняття, подивись на нас у роботі й вирішуй. Група стартує 20 вересня, набір закриваємо на чотирнадцяти людях.
+
+Якщо є що спитати до заняття — пиши, я відповім особисто.»</div></div>
+  </div>
+
+  <h3>Два повідомлення, сегментовані за мотивом (Q2)</h3>
+  <p style="color:var(--mut);font-size:15px">Вставляються в трек на 9-й день, поверх бар'єрної сегментації. Це вже не про заперечення, а про образ результату.</p>
+
+  <div class="tabs" data-g="m">
+    <button class="tb on" data-t="mA">Свобода</button>
+    <button class="tb" data-t="mB">Оточення</button>
+    <button class="tb" data-t="mC">Впевненість</button>
+    <button class="tb" data-t="mD">Мрія про сцену</button>
+  </div>
+  <div class="tp on" id="mA"><div class="msg"><div class="msgh"><span class="when">День 9 · m_freedom</span><span class="who">Мотив: перестати залежати від чужої думки</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що хотів(ла) би перестати залежати від чужої думки і вільно проявляти емоції.
+
+Тут є нюанс, про який зазвичай не говорять. Незалежність від чужої думки не приходить від того, що ти вирішив(ла) не залежати. Вона приходить від досвіду: ти зробив(ла) щось при людях, це було ризиковано — і нічого страшного не сталося.
+
+Театр дає такий досвід у концентрації. За пів року ти проживеш його десятки разів. Не в теорії, а тілом.
+
+Це, власне, вся механіка. Ніякої магії.</div></div></div>
+  <div class="tp" id="mB"><div class="msg"><div class="msgh"><span class="when">День 9 · m_tribe</span><span class="who">Мотив: знайти своїх</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що хотів(ла) би знайти своїх — людей, з якими можна бути щирим без масок.
+
+Скажу те, чого зазвичай не пишуть у рекламі курсів: це найчастіша причина, чому люди залишаються у нас після закінчення. Не сцена. Люди.
+
+Група, яка пів року разом робить тілесні вправи, помиляється, сміється й читає одне одному свої монологи, стає чимось, що складно пояснити тому, хто цього не пробував. Наші випускники продовжують ходити на вистави одне одного роками.
+
+{ФОТО: група після випускного показу}</div></div></div>
+  <div class="tp" id="mC"><div class="msg"><div class="msgh"><span class="when">День 9 · m_voice</span><span class="who">Мотив: щоб чули і слухали</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що хотів(ла) би говорити так, щоб тебе чули і слухали — і в житті, і на роботі.
+
+Тут працює одна конкретна річ, і вона фізіологічна. Людину не слухають не тому, що вона говорить нецікаво. А тому, що голос іде на затиснутому диханні, тіло закрите, а темп збитий — і співрозмовник зчитує невпевненість раніше, ніж встигає почути зміст.
+
+Ми починаємо саме звідси: дихання, опора, звук. Це не «ораторська майстерність» з вправами на дикцію. Це робота з тим, що під нею.
+
+Побічний ефект, про який кажуть майже всі: наради стають легшими.</div></div></div>
+  <div class="tp" id="mD"><div class="msg"><div class="msgh"><span class="when">День 9 · m_stage</span><span class="who">Мотив: хочу на сцену</span><button class="cp">Копіювати</button></div><div class="msgb">Ти написав(ла), що просто хочеш на сцену. Тоді конкретика.
+
+У нас це не метафора. ВАК-1 закінчується виступом перед глядачем у нашому залі — ти пишеш власний монолог і читаєш його людям. Не етюд для своїх, а справжній показ, куди приходять сторонні.
+
+Далі ВАК-2, потім ВАК-3 — там уже три відкриті покази, робота з діалогом і сценою, заняття з кастинг-директоркою і тренінг зі сценічного бою.
+
+І окремо: у ТОТЕАТРА є трупа й репертуар. Це не гарантія і не обіцянка — але шлях з класу на сцену тут фізично існує.
+
+{ВІДЕО: фрагмент випускного показу}</div></div></div>
+</section>
+
+<!-- ============ HUMAN ============ -->
+<section id="human">
+  <h2><span class="n">06</span>Коли підключається жива людина</h2>
+  <p class="lead">Правила, а не інтуїція. Кожен рядок — це тригер у боті чи CRM, який створює задачу конкретній людині з конкретним дедлайном.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Тригер</th><th>Хто</th><th>Коли</th><th>Що робить</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Заповнив квіз, не перейшов у бот</strong></td><td>Адміністратор</td><td class="num">≤20 хв</td><td>Дзвінок. Мета — забронювати дату голосом. Скрипт нижче</td></tr>
+      <tr><td><strong>Перейшов у бот, не обрав дату</strong></td><td>Адміністратор, з особистого акаунта</td><td class="num">+2 год</td><td>Одне повідомлення в особисті, не через бот. Далі дзвінок наступного дня</td></tr>
+      <tr><td><strong>Обрав дату</strong></td><td>Ніхто</td><td>—</td><td>Бот веде сам. Не турбувати</td></tr>
+      <tr><td><strong>Не підтвердив участь за 2 дні до події</strong></td><td>Адміністратор</td><td class="num">≤12 год</td><td>Дзвінок. Найточніший сигнал майбутнього no-show</td></tr>
+      <tr><td><strong>Написав у бот вільним текстом</strong></td><td>Адміністратор</td><td class="num">≤15 хв</td><td>У робочі години. Поза ними — автовідповідь з часом відповіді</td></tr>
+      <tr><td><strong>Тег <span class="tagl">exp_course</span> або <span class="tagl">exp_actor</span></strong></td><td><strong>Викладач</strong>, не адміністратор</td><td class="num">≤2 год</td><td>Це ВАК-3. Аудиторія з досвідом реагує на рівного, а не на менеджера</td></tr>
+      <tr><td><strong>Не прийшов на подію</strong></td><td>Адміністратор</td><td>того ж вечора</td><td>Після повідомлення бота. Без докору, з пропозицією перенести</td></tr>
+      <tr><td><strong>Прийшов, не залишив заявку</strong></td><td>Викладач → потім адміністратор</td><td class="num">+2 год, далі день 1</td><td>Персональне повідомлення від викладача, наступного дня дзвінок</td></tr>
+      <tr><td><strong>Залишив заявку, не оплатив</strong></td><td>Адміністратор</td><td>дні 1, 3, 5, 7, 10</td><td>Повний трек дожиму до 19.09</td></tr>
+      <tr><td><strong>Тег <span class="tagl">q_unsure</span></strong></td><td>Ніхто в пріоритеті</td><td>—</td><td>Тільки бот. Дзвінки цьому сегменту — в останню чергу</td></tr>
+      <tr><td><strong>Двічі перенесла дату</strong></td><td>Адміністратор</td><td>одразу</td><td>Прямо спитати, що заважає. Часто там реальне заперечення, яке бот не зніме</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Скрипт дзвінка: не перейшов у бот</h3>
+  <div class="msg">
+    <div class="msgh"><span class="when">Дзвінок</span><span class="who">Мета — забронювати дату, а не продати курс</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">— {Ім'я}, вітаю! Це Оксана з ТОТЕАТРУ. Ви щойно проходили тест на нашому сайті — телефоную одразу, поки не забулось.
+
+[пауза, дати відповісти]
+
+— Я побачила ваші відповіді. Ви написали, що {ЦИТАТА З Q3 — дослівно їхніми словами}. А що вас підштовхнуло зараз про це подумати?
+
+[слухати. Записати відповідь у CRM ДОСЛІВНО — цією фразою ви потім дожимаєте]
+
+— Зрозуміла. Тоді давайте одразу оберемо дату. Є три: середа 3 вересня о 18:30, субота 6-го о 15:00 і неділя 13-го о 15:00. Яка вам зручніше?
+
+[після вибору]
+
+— Записала. І одразу скажу чесно, щоб не було несподіванки: це відкрите заняття перед набором на курс, наприкінці ми хвилин десять розкажемо про програму. Далі — ваше рішення, нікого не вмовляємо.
+
+— У групі 14 місць, я ставлю вас у список. Якщо плани зміняться — просто напишіть, ми віддамо місце комусь іншому.
+
+— Всі деталі надішлю в Telegram, там же нагадаю за день. Добре?</div>
+    <div class="note">Три речі, які тут працюють: питання про мотив замість презентації, конкретні дати замість «приходьте», і чесність про формат до того, як людина погодилась.</div>
+  </div>
+
+  <h3>Повідомлення в особисті: перейшов, не обрав дату</h3>
+  <div class="msg">
+    <div class="msgh"><span class="when">+2 год</span><span class="who">Від особистого акаунта адміністратора. Не через бот</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, привіт, це Оксана з ТОТЕАТРУ (не бот 🙂).
+
+Бачу, ви заглянули, але дату не обрали. Може, жодна не підходить чи є питання — напишіть, розберемось.
+
+Якщо простіше голосом — скажіть, коли зручно, наберу.</div>
+  </div>
+</section>
+
+<!-- ============ DAY OF ============ -->
+<section id="day">
+  <h2><span class="n">07</span>День події: як провести саме заняття</h2>
+  <p class="lead">Це найкоротший розділ і найважливіший. Тут вирішується і конверсія в заявку, і те, чи людина протримається до третього місяця.</p>
+
+  <div class="grid g4" style="margin-bottom:20px">
+    <div class="card"><h4 style="margin-top:0;color:var(--acc)">0:00–1:40</h4><p style="font-size:14px;margin:0"><strong>Практика.</strong> Як завжди. Нічого не міняємо — це те, що ви вмієте.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--acc)">1:40–1:50</h4><p style="font-size:14px;margin:0"><strong>Коло. Чесна рамка.</strong> Не презентація курсу. 10 хвилин, сидячи, без слайдів.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--acc)">1:50–2:20</h4><p style="font-size:14px;margin:0"><strong>Викладач віч-на-віч з кожним.</strong> По 3–5 хвилин, поки решта одягається і п'є чай.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--acc)">У холі</h4><p style="font-size:14px;margin:0"><strong>Адміністратор із QR.</strong> Оплата на місці. Не наздоганяти — бути доступною.</p></div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Коло · 10 хв</span><span class="who">Що говорить викладач. Каркас, не текст напам'ять</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">— Давайте сядемо на хвилинку. Хочу чесно розказати, що це було і що буває далі.
+
+— Те, що ми зараз робили — це шматок першого місяця Великого акторського курсу. Курс триває пів року, двічі на тиждень: вівторок увечері й неділя вдень.
+
+— Скажу прямо, як буде: перший місяць приємний, як сьогодні. На другому-третьому стане важко — не фізично, а тому, що почне вилазити те, що ви від себе ховали. Це нормально і це, власне, робота. Хтось у цей момент іде. Хтось лишається, і саме в них через пів року щось справді змінюється.
+
+— У фіналі ви пишете власний монолог і читаєте його в цьому залі перед людьми. Не етюд для своїх — справжній показ.
+
+— Оплата помісячна, 5 800 ₴. Не за курс, а за місяць. Не пішло після першого — не платите за другий, ніяких договорів. Ми принципово не беремо передоплату за пів року.
+
+— Група — 14 людей. Старт 20 вересня.
+
+— Це все, що я хотіла сказати. Зараз я підійду до кожного окремо, поговоримо хвилин по п'ять. Оксана в холі — до неї з питаннями про оплату й організацію.</div>
+    <div class="note">Ключове: <strong>сказати, що буде важко</strong>. Це здається саботажем продажу, а насправді це головний інструмент утримання — людина, яку попередили, на третьому місяці думає «мене про це попереджали», а не «мене обманули».</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Віч-на-віч · 3–5 хв</span><span class="who">Викладач з кожним окремо. <b>Найсильніший дотик у всій воронці</b></span><button class="cp">Копіювати</button></div>
+    <div class="msgb">1. Питання, не пітч:
+— Що ти сьогодні відчув(ла)? Що було найскладніше?
+[слухати до кінця, не перебивати, не починати продавати з першої паузи]
+
+2. Конкретне спостереження про цю людину:
+— Я помітила, що в тебе на {конкретна вправа} щось відкрилось / що ти дуже точно тримаєш паузу / що тобі важко даються дотики, і це якраз те, з чим ми працюємо.
+[це те, чого не може дати жоден менеджер. Має бути правдою]
+
+3. Прив'язати до того, що вона написала в квізі:
+— Ти писав(ла), що {бар'єр з Q3}. Сьогодні це було видно / сьогодні цього якраз не було — і це хороший знак.
+
+4. Знизити ризик:
+— Оплата помісячна. Почни з одного місяця, далі вирішиш сам(а).
+
+5. Пряме запрошення. Один раз, без тиску:
+— Я хочу, щоб ти був(ла) у цій групі.
+
+6. Передача:
+— Оксана в холі покаже, як оплатити. Місць 14.</div>
+  </div>
+
+  <div class="box warn">
+    <div class="t">Чого не робити на занятті</div>
+    <p>Не показувати презентацію. Не роздавати буклети. Не говорити «у нас знижка, якщо сьогодні». Не залишати людину наодинці з адміністратором, який не був на занятті. І не відпускати нікого без розмови віч-на-віч — навіть тих, хто явно йде: у них треба спитати, чого не вистачило, і записати відповідь.</p>
+  </div>
+</section>
+
+<!-- ============ AFTER ============ -->
+<section id="after">
+  <h2><span class="n">08</span>Після заняття: дожим</h2>
+  <p class="lead">6 дотиків за 10 днів. 95% сконвертованих лідів досягаються до шостої спроби, при цьому 44% продавців здаються після першої. Тут закладено просто дисципліну.</p>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">+2 години</span><span class="who">Від <b>викладача</b>, персонально. Не бот, не шаблон</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, це {Викладач}. Дякую, що прийшов(ла) сьогодні.
+
+Мені запам'яталось, як ти {КОНКРЕТИКА З ЗАНЯТТЯ}. Це не комплімент, це просто те, що я побачила.
+
+Якщо будуть питання про курс — пиши сюди, відповім особисто, не через адміністратора.</div>
+    <div class="note">Конкретика обов'язкова і має бути справжньою. Викладач після заняття витрачає 15 хвилин на 14 повідомлень — це найвища віддача на витрачену хвилину в усій воронці.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 1</span><span class="who">Дзвінок адміністратора</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">— {Ім'я}, вітаю, це Оксана з ТОТЕАТРУ. Не відволікаю?
+
+— Хотіла спитати, як вам учора? Що відгукнулось, а що ні?
+
+[слухати. Якщо є заперечення — не сперечатись, а уточнити: «а що саме вас у цьому турбує?»]
+
+— Група стартує 20 вересня, зараз зайнято {N} з 14 місць. Тримаємо за вами місце до {дата}?
+
+[якщо вагається]
+— Розумію. Тоді два варіанти. Або приходьте 12 вересня на зустріч з Оленкою — це три години, там буде найповніша картина, і після неї вирішувати легше. Або я просто наберу вас через кілька днів, без тиску. Як краще?</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 3</span><span class="who">Контент, не продаж. Через бот</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, це група, у яку ми тебе кличемо.
+
+{ФОТО або ВІДЕО з поточної групи}
+
+Не тисну — просто щоб було видно, куди мова. Старт 20 вересня.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 5</span><span class="who">Дзвінок з дедлайном + запрошення на лекцію</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">— {Ім'я}, це Оксана. Телефоную по місцях: залишилось {N} з 14, і 19 вересня ми закриваємо набір остаточно — далі група вже працює, заходити в неї посеред процесу не можна.
+
+— Хочу спитати прямо: що вам зараз заважає прийняти рішення?
+
+[слухати. Це головне питання дзвінка]
+
+[якщо гроші] — Оплата помісячна, 5 800 ₴, це один місяць. Не пів року одразу.
+[якщо час] — Вівторок увечері й неділя вдень. Пропуски бувають у всіх, ми за це не соромимо.
+[якщо сумніви] — Приходьте 12-го до Оленки, три години, після цього зазвичай стає зрозуміло.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 7</span><span class="who">Бронь місця. Через бот</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, залишилось {N} місць із 14.
+
+Якщо ти в процесі рішення, але боїшся, що місця скінчаться — можу закріпити твоє до 19 вересня. Просто натисни кнопку, це нічого не коштує і ні до чого не зобов'язує.
+
+Якщо не складеться — просто напишеш, і ми віддамо місце далі.</div>
+    <div class="btns"><span class="tgb">Закріпити за мною</span><span class="tgb">Я вже вирішив(ла) не йти</span></div>
+    <div class="note">Це єдине місце у всій воронці, де фраза «ні до чого не зобов'язує» доречна — тут вона знижує бар'єр мікродії, а не бар'єр приходу. Хто натиснув другу кнопку → м'яко спитати причину, записати, перевести в базу до наступного набору.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 10 · 19.09</span><span class="who">Останній дотик перед закриттям</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, завтра о 15:00 група збирається вперше. Сьогодні о 20:00 ми закриваємо набір.
+
+Це не тиск і не «останній шанс» — просто далі група починає працювати разом, і заходити в неї посеред процесу справді не вийде.
+
+Якщо вирішиш зараз — напиши, я все оформлю за пʼять хвилин.
+Якщо ні — теж нормально. Я залишу тебе тут, наступний набір навесні, і ти дізнаєшся про нього першим(ою).</div>
+    <div class="note">Останнє речення обов'язкове. Воно перетворює «ні» на «не зараз» — і зберігає людину в базі, яка коштувала вам грошей.</div>
+  </div>
+</section>
+
+<!-- ============ VAK3 ============ -->
+<section id="vak3">
+  <h2><span class="n">09</span>Гілка ВАК-3</h2>
+  <p class="lead">Спрацьовує на тегах <span class="tagl">exp_course</span> і <span class="tagl">exp_actor</span> з четвертого питання квіза. Інша логіка повністю: не пробне, а співбесіда; не адміністратор, а викладач; не «спробуй», а «ми беремо не всіх».</p>
+
+  <div class="box ok">
+    <div class="t">Головний меседж</div>
+    <p>«Пройшов базу деінде? У Києві немає куди йти далі. Ми відкрили другий рівень для всіх». Квадрат і 9¾ мають продовження, але тільки для власних випускників. Ви — єдиний відкритий другий рівень, і вдвічі дешевші за 9¾.</p>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Миттєво</span><span class="who">M1 гілки ВАК-3. Одразу інший тон</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">{Ім'я}, привіт.
+
+Ти написав(ла), що вже {маєш акторський досвід / проходив(ла) курс}. Тоді відкрите заняття для новачків тобі не потрібне — там буде нецікаво.
+
+У нас є інше: ВАК-3, «Монолог. Діалог. Сцена».
+
+Це другий рівень: без базового навчання, одразу робота з текстом і персонажем. 22 заняття на монологи, 17 на діалоги, три відкриті покази перед глядачем. Плюс заняття з кастинг-директоркою про проби й тренінг зі сценічного бою з діючим каскадером.
+
+Вхід — через співбесіду. Ми беремо не всіх, і це не про рівень майстерності, а про готовність працювати пів року.
+
+Дві дати: неділя 7 вересня о 18:30 і п'ятниця 12 вересня о 17:00.</div>
+    <div class="btns"><span class="tgb">7 вересня, 18:30</span><span class="tgb">12 вересня, 17:00</span><span class="tgb">Спочатку хочу деталей</span></div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">Після вибору</span><span class="who">M2 · знімає головний страх цієї аудиторії — страх оцінки</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Записав на {ДАТА}, {ЧАС}. Верхній Вал 16/4, третій поверх.
+
+Щоб не було зайвої напруги — ось що буде на співбесіді.
+
+Сорок хвилин. Спочатку коротка спільна вправа, хвилин на десять — щоб ти відчув(ла) метод, а ми побачили, як ти працюєш. Це не прослуховування і не екзамен, монолог готувати не треба.
+
+Далі розмова: де вчився(лась), що робив(ла), чому зупинився(лась), чого хочеш зараз.
+
+Рішення скажемо на місці або протягом доби. Не тягнемо.
+
+Що взяти: зручний одяг і шкарпетки.
+
+І одразу цифри, щоб ти рахував(ла): 6 050 ₴ на місяць, оплата помісячна. Можна зайти тільки на блок «Монологи», якщо не готовий(а) одразу на весь курс.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 2</span><span class="who">Соцдоказ — головний аргумент для цієї аудиторії</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Найкорисніше, що можна показати людині з досвідом — не текст про нас, а роботи.
+
+{ВІДЕО: 3–4 монологи випускників ВАК-3}
+
+Винниченко, Стівен Кінг, монолог Джона Мілтона з «Адвоката Диявола». Це не студенти театрального — це люди, які прийшли з базою з інших шкіл і зробили це за пів року в нас.
+
+Подивись і зроби власний висновок про рівень. Це чесніше за будь-які обіцянки.</div>
+  </div>
+
+  <div class="msg">
+    <div class="msgh"><span class="when">День 4</span><span class="who">Пряме порівняння. Без назв конкурентів</span><button class="cp">Копіювати</button></div>
+    <div class="msgb">Одна річ, про яку варто сказати прямо.
+
+У Києві після базового курсу йти майже нікуди. Дві школи мають продовження — і обидві беруть тільки власних випускників. Якщо ти вчився(лась) деінде, двері зачинені.
+
+Ми відкрили свої для всіх. Умова одна: мінімум два повних семестри будь-якої акторської школи.
+
+І ще: за чотириста метрів від нас є школа, де подібний рівень коштує 16 500 ₴ на місяць. У нас 6 050 ₴. Ми не робимо з цього рекламу — просто щоб ти мав(ла) повну картину.</div>
+  </div>
+
+  <div class="box warn">
+    <div class="t">Хто веде цю гілку</div>
+    <p>Не адміністратор. <strong>Викладач.</strong> Аудиторія з досвідом миттєво зчитує, коли з нею говорить менеджер, і це знецінює рамку «ми беремо не всіх». Реакція на вільний текст — до 2 годин, від людини, яка сама буде проводити співбесіду.</p>
+  </div>
+</section>
+
+<!-- ============ ASSETS ============ -->
+<section id="assets">
+  <h2><span class="n">10</span>Контент, який треба зняти</h2>
+  <p class="lead">Усе, на що є посилання у фігурних дужках у текстах вище. Знімається за два знімальні дні, більшість — на телефон без монтажу.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Ассет</th><th>Що це</th><th>Для кого</th><th>Складність</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Відео «Як виглядає заняття»</strong></td><td>90 секунд: розминка, парна робота, живі обличчя, сміх. Без закадрового тексту, тільки атмосфера</td><td>Усі сегменти, день 1</td><td>Телефон, один вечір</td></tr>
+      <tr><td><strong>Фото входу і сходів</strong></td><td>3–4 кадри: вулиця → двері → сходи → двері ліворуч на третьому. Прибирає тривогу «а раптом не знайду»</td><td>Усі, за 1 день до події</td><td>15 хвилин</td></tr>
+      <tr><td><strong>Голосове №1 — страх оцінки</strong></td><td>50–60 сек, викладач. Скрипт у розділі 5</td><td class="num">b_judge</td><td>Один дубль</td></tr>
+      <tr><td><strong>Голосове №2 — «немає таланту»</strong></td><td>50–60 сек, викладач</td><td class="num">b_doubt</td><td>Один дубль</td></tr>
+      <tr><td><strong>Голосове №3 — про час</strong></td><td>50–60 сек, <strong>від студента з офісною роботою</strong>, не від викладача</td><td class="num">b_time</td><td>Знайти студента</td></tr>
+      <tr><td><strong>Голосове №4 — пряме запрошення</strong></td><td>40 сек, викладач, для гарячого сегменту</td><td class="num">b_ready</td><td>Один дубль</td></tr>
+      <tr><td><strong>Монологи випускників ВАК</strong></td><td>Уже є на <code>/education/vak3-video</code>. Нарізати на вертикальні фрагменти для Telegram</td><td>Усі + гілка ВАК-3</td><td>Монтаж, є матеріал</td></tr>
+      <tr><td><strong>«До / після»</strong></td><td>Одна людина: перший тиждень і випускний показ. Найсильніший формат, який існує</td><td class="num">b_doubt</td><td>Потрібен архів</td></tr>
+      <tr><td><strong>Фото групи після показу</strong></td><td>Живі обличчя, обійми, не постановка</td><td class="num">m_tribe</td><td>Є в архіві</td></tr>
+      <tr><td><strong>Реальна історія з іменем</strong></td><td>Текст на 5–6 речень + фото, з дозволу людини. Замінити вигаданий приклад у сегменті b_judge</td><td class="num">b_judge</td><td>Один дзвінок випускнику</td></tr>
+      <tr><td><strong>Відео з поточної групи</strong></td><td>Для дожиму, день 3. «Це група, у яку ми тебе кличемо»</td><td>Дожим</td><td>Телефон</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box"><div class="t">Про якість</div><p>Не робіть це красиво. Знято на телефон, з живим звуком і без монтажу працює в цій ніші <strong>краще</strong>, ніж продакшн — бо продакшн читається як реклама, а телефон як правда. Єдине, що має бути якісним, — це звук у голосових: записувати в тихій кімнаті, не на вулиці.</p></div>
+</section>
+
+<!-- ============ LAUNCH ============ -->
+<section id="launch">
+  <h2><span class="n">11</span>Чек-лист запуску</h2>
+  <p class="lead">Порядок збірки до 11 серпня. Стан зберігається в цій вкладці браузера.</p>
+
+  <div class="card" id="chklist">
+    <div class="chk"><input type="checkbox" id="v1"><div class="txt">Виправити квіз: помилку «мійстерності», «ти» скрізь, нова обкладинка<small>Плюс залити варіант B як окремий квіз для A/B</small></div></div>
+    <div class="chk"><input type="checkbox" id="v2"><div class="txt">Додати Q4 про досвід — це розвилка на ВАК-1 і ВАК-3<small>Без нього ви втрачаєте всіх кандидатів на ВАК-3 з цього ж трафіку</small></div></div>
+    <div class="chk"><input type="checkbox" id="v3"><div class="txt">Переписати форму: прибрати «ні до чого не зобов'язує», додати Telegram-нік і чесний абзац про курс<small>Найдорожчий рядок квіза — той, що дозволяє не прийти</small></div></div>
+    <div class="chk"><input type="checkbox" id="v4"><div class="txt">Зібрати сторінку «Дякую» з deep link у бот + QR для десктопу<small>Мотивація механічна: дату обираєш там</small></div></div>
+    <div class="chk"><input type="checkbox" id="v5"><div class="txt">Налаштувати передачу відповідей квіза в бот і CRM<small>Без цього не працює ні персоналізація, ні сегментація</small></div></div>
+    <div class="chk"><input type="checkbox" id="v6"><div class="txt">Створити структуру тегів у боті<small>Список у розділі 3. Обов'язково правило: applied або paid вимикають прогрів</small></div></div>
+    <div class="chk"><input type="checkbox" id="v7"><div class="txt">Зібрати трек «Бронь» — 5 повідомлень, прив'язаних до дати події<small>Найдешевша частина з найвищою віддачею</small></div></div>
+    <div class="chk"><input type="checkbox" id="v8"><div class="txt">Зібрати трек «Прогрів» — 4 сегменти × 4 повідомлення + 4 за мотивом<small>20 повідомлень, тексти готові</small></div></div>
+    <div class="chk"><input type="checkbox" id="v9"><div class="txt">Зібрати гілку ВАК-3 — 4 повідомлення<small>Веде викладач, не адміністратор</small></div></div>
+    <div class="chk"><input type="checkbox" id="v10"><div class="txt">Зняти контент: 1 відео заняття, 4 голосових, фото входу, нарізка монологів<small>Два знімальні дні, більшість на телефон</small></div></div>
+    <div class="chk"><input type="checkbox" id="v11"><div class="txt">Налаштувати тригери на живу людину в CRM<small>Таблиця в розділі 6. Кожен рядок — задача з дедлайном</small></div></div>
+    <div class="chk"><input type="checkbox" id="v12"><div class="txt">Провести з адміністратором і викладачем розбір скриптів<small>Особливо коло на 10 хвилин і розмову віч-на-віч — це не читається з аркуша</small></div></div>
+    <div class="chk"><input type="checkbox" id="v13"><div class="txt">Прогнати воронку самому від початку до кінця<small>Пройти квіз, перейти в бот, обрати дату, перевірити всі повідомлення і кнопки</small></div></div>
+    <div class="chk"><input type="checkbox" id="v14"><div class="txt">Налаштувати рахунок метрик по 6 етапах<small>Реєстрація → відповів → підтвердив → прийшов → заявка → оплата</small></div></div>
+    <div class="chk"><input type="checkbox" id="v15"><div class="txt">11.08 — старт трафіку + одночасно реактивація власної бази<small>База не чекає розгону алгоритму і дає перші результати того ж дня</small></div></div>
+  </div>
+  <p class="hint" id="progress"></p>
+
+  <h3>Що міряти</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Етап</th><th>Метрика</th><th>Якщо просідає — куди дивитись</th></tr></thead>
+    <tbody>
+      <tr><td>Креатив → квіз</td><td>Вартість старту квіза</td><td>Креативи. Міняти напрям, не картинку</td></tr>
+      <tr><td>Старт → фініш квіза</td><td>% доходження</td><td>Питання надто довгі або Q4 відлякує. Дивитись, на якому екрані відвал</td></tr>
+      <tr><td>Фініш → заявка</td><td>% заповнення форми</td><td>Форма. Забагато полів або чесний абзац лякає — тестувати без нього</td></tr>
+      <tr><td><strong>Заявка → бот</strong></td><td><strong>% переходів</strong></td><td>Найважливіша нова метрика. Якщо нижче 50% — слабка мотивація на сторінці «дякую»</td></tr>
+      <tr><td>Бот → обрана дата</td><td>% з тегом дати</td><td>Дати незручні або перше повідомлення довге</td></tr>
+      <tr><td>Дата → підтвердження</td><td>% з тегом confirmed</td><td>Мало часу між підпискою і подією, або прогрів слабкий</td></tr>
+      <tr><td>Підтвердження → прийшов</td><td>Доходимість</td><td>Нагадування. Перевірити, чи дійшли обидва</td></tr>
+      <tr><td>Прийшов → заявка</td><td>% заявок</td><td>Формат заняття. Чи справді була розмова віч-на-віч з кожним</td></tr>
+      <tr><td>Заявка → оплата</td><td>% оплат</td><td>Дожим. Порахувати, скільки дотиків реально зроблено</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box ok">
+    <div class="t">Один експеримент, який варто закласти одразу</div>
+    <p>3 вересня лишається безкоштовним, а на 6 і 13 вересня поставте <strong>депозит 300 ₴ із зарахуванням у першу оплату</strong>. Тексти в боті для платної гілки міняються мінімально — додається один крок оплати після вибору дати. Через два тижні у вас будуть власні цифри по доходимості й конверсії замість чужих бенчмарків, і рішення на весняний набір буде обґрунтованим.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Усі тексти — заготовки під ваш tone of voice, а не фінальні формулювання. Перед запуском їх варто вичитати Оленці: там, де я писав від імені викладача, має звучати реальний голос, інакше вся конструкція з персоналізацією розсипається. Цифри й механіки в документі спираються на джерела, наведені в основному аналізі ринку.</p>
+  <p style="margin-top:20px;color:var(--dim)">Підготовлено для ТОТЕАТР · 3 серпня 2026</p>
+</footer>
+
+</div>
+
+<script>
+// copy buttons
+document.querySelectorAll('.cp').forEach(b=>{
+  b.onclick=()=>{
+    const box=b.closest('.msg').querySelector('.msgb');
+    const t=box.innerText;
+    const done=()=>{b.textContent='Скопійовано';b.classList.add('done');setTimeout(()=>{b.textContent='Копіювати';b.classList.remove('done')},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done))}
+    else fallback(t,done);
+  };
+});
+function fallback(t,cb){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb()}catch(e){}
+  document.body.removeChild(ta);
+}
+
+// tabs
+document.querySelectorAll('.tabs').forEach(g=>{
+  g.querySelectorAll('.tb').forEach(b=>{
+    b.onclick=()=>{
+      g.querySelectorAll('.tb').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      const ids=[...g.querySelectorAll('.tb')].map(x=>x.dataset.t);
+      ids.forEach(id=>{const el=document.getElementById(id); if(el)el.classList.remove('on')});
+      const t=document.getElementById(b.dataset.t); if(t)t.classList.add('on');
+    };
+  });
+});
+
+// checklist
+const boxes=document.querySelectorAll('#chklist input');
+function prog(){
+  const d=[...boxes].filter(b=>b.checked).length;
+  document.getElementById('progress').textContent='Виконано '+d+' з '+boxes.length;
+}
+boxes.forEach(b=>{
+  try{if(sessionStorage.getItem('vr_'+b.id)==='1')b.checked=true}catch(e){}
+  b.onchange=()=>{try{sessionStorage.setItem('vr_'+b.id,b.checked?'1':'0')}catch(e){}prog()};
+});
+prog();
+
+// nav
+const secs=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{
+  let a=secs[0].id;
+  secs.forEach(s=>{if(scrollY>=s.offsetTop-120)a=s.id});
+  links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+a));
+},{passive:true});
+</script>
+</body>
+</html>
